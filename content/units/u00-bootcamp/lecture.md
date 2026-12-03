@@ -2,8 +2,9 @@
 
 ## Setup
 
-1. Install **elan**, Lean's version manager:
-   `curl https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh -sSf | sh`
+1. Install **elan**, Lean's version manager. On macOS or Linux:
+   `curl https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh -sSf | sh`.
+   On Windows, follow the instructions at https://github.com/leanprover/elan.
 2. Install **VS Code** and the **Lean 4** extension. The *infoview* panel
    shows the proof state at your cursor. Keep it open at all times.
 3. Check that it works: `lake --version`.

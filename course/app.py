@@ -5,7 +5,6 @@ from __future__ import annotations
 import os
 from pathlib import Path
 
-import markdown
 from flask import (
     Flask,
     Response,
@@ -16,24 +15,39 @@ from flask import (
     request,
     url_for,
 )
+from markdown_it import MarkdownIt
 from markupsafe import Markup
+from pygments import highlight
 from pygments.formatters import HtmlFormatter
+from pygments.lexers import get_lexer_by_name
+from pygments.util import ClassNotFound
 
 from course import grader, store
 
 app = Flask(__name__)
 app.secret_key = "local-only"
 
-MARKDOWN_EXTENSIONS = ["fenced_code", "tables", "codehilite", "toc", "sane_lists"]
+LEXER_ALIASES = {"lean": "lean4"}
+
+
+def highlight_code(code: str, lang: str, _attrs: str) -> str:
+    """Syntax-highlight a fenced code block; markdown-it wraps the result in <pre><code>."""
+    if not lang:
+        return ""  # markdown-it escapes and renders it as plain text
+    try:
+        lexer = get_lexer_by_name(LEXER_ALIASES.get(lang, lang))
+    except ClassNotFound:
+        return ""
+    return highlight(code, lexer, HtmlFormatter(nowrap=True))
+
+
+# CommonMark, so nested lists with two-space indents and code blocks inside list
+# items render the same way they do on GitHub.
+md = MarkdownIt("commonmark", {"highlight": highlight_code}).enable("table")
 
 
 def render_markdown(text: str) -> Markup:
-    html = markdown.markdown(
-        text,
-        extensions=MARKDOWN_EXTENSIONS,
-        extension_configs={"codehilite": {"guess_lang": False}},
-    )
-    return Markup(html)
+    return Markup(md.render(text))
 
 
 def render_file(path: Path) -> Markup | None:
@@ -47,7 +61,7 @@ def inject_nav() -> dict:
 
 @app.get("/static/pygments.css")
 def pygments_css() -> Response:
-    css = HtmlFormatter().get_style_defs(".codehilite")
+    css = HtmlFormatter().get_style_defs("pre")
     return Response(css, mimetype="text/css")
 
 

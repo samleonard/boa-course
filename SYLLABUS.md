@@ -1,6 +1,6 @@
 # Verified Language Implementation in Lean 4
 
-*A one-semester course in mechanized semantics and software verification.*
+_A one-semester course in mechanized semantics and software verification._
 
 ## Course description
 
@@ -33,7 +33,7 @@ Each unit makes one guarantee stronger:
 By the end of the course you should be able to:
 
 1. Model a language's syntax with inductive types and its semantics with
-   functions *or* inductive relations, and choose between them.
+   functions _or_ inductive relations, and choose between them.
 2. Write and prove compiler and optimizer correctness theorems, including
    finding the generalized statement that makes the induction work.
 3. Reason about non-termination using fuel, relational semantics and
@@ -72,22 +72,21 @@ proofs by induction helps.
   that its proof doesn't use `sorry`, and that your definitions behave
   correctly on test inputs. Written feedback on proof style and design is
   available on request.
-- **Roles.** Claude acts as the instructor: it writes the lectures,
-  assignments and graders, explains ideas, gives hints on request, and reviews
-  your submissions. You write the project. Ask for hints in steps ("nudge",
+- **Roles.** The course is designed to be taken with an AI assistant (for
+  example Claude Code) acting as instructor: explaining ideas, giving hints and
+  reviewing submissions. You can also work through it alone. Either way, you
+  write the project. If you use an assistant, ask for hints in steps ("nudge",
   then "bigger hint", then "show me") rather than for whole solutions.
 - **Dependencies.** We use core Lean 4 plus its standard library and
   `Plausible` (property-based testing), but not Mathlib. That keeps builds fast
   and makes you build things yourself. We'll reconsider in Unit 12 if nonlinear
   arithmetic in verification conditions needs Mathlib's `nlinarith`.
-- **Pacing.** Roughly one unit per week, so about 16 weeks. Units 0 and 10 get
-  two weeks each. Unit 13 is optional.
 
 ---
 
 ## Schedule
 
-### Unit 0: Orientation and Lean bootcamp *(2 weeks)*
+### Unit 0: Orientation and Lean bootcamp _(2 weeks)_
 
 - **Topics:** installing elan, Lake and VS Code, and using the infoview. Lean as
   a functional language: `inductive`, `structure`, pattern matching, structural
@@ -98,8 +97,8 @@ proofs by induction helps.
   pipeline end to end. Then: list functions (`append`, `reverse`, `length`); prove
   `reverse (reverse l) = l`; binary trees with `mirror (mirror t) = t` and
   `size (mirror t) = size t`.
-- **Reading:** *Functional Programming in Lean*, "Getting to Know Lean" and the
-  interlude on propositions and proofs. *Theorem Proving in Lean 4*,
+- **Reading:** _Functional Programming in Lean_, "Getting to Know Lean" and the
+  interlude on propositions and proofs. _Theorem Proving in Lean 4_,
   "Propositions and Proofs", "Tactics" and "Inductive Types".
 
 ### Unit 1: Arithmetic expressions
@@ -114,7 +113,7 @@ proofs by induction helps.
     `eval (fold e) = eval e`.
   - ★★ Algebraic simplifications (`e + 0 → e`, `e * 1 → e`, `e * 0 → 0`),
     proven correct.
-- **Reading:** *Concrete Semantics* §3.1; *Software Foundations* (LF), "Imp",
+- **Reading:** _Concrete Semantics_ §3.1; _Software Foundations_ (LF), "Imp",
   first half.
 
 ### Unit 2: A stack machine and the first compiler
@@ -129,7 +128,7 @@ proofs by induction helps.
   - ★★ Compiled code never underflows the stack.
   - ★★★ A function `depth : Expr → Nat` that gives the maximum stack height
     used, and a proof that it's exact.
-- **Reading:** *Concrete Semantics* §3.3; Leroy, *Mechanized Semantics*
+- **Reading:** _Concrete Semantics_ §3.3; Leroy, _Mechanized Semantics_
   lectures, "Compiling IMP to a virtual machine".
 
 ### Unit 3: Variables and stores
@@ -145,7 +144,7 @@ proofs by induction helps.
     `eval (subst x e' e) σ = eval e (σ[x ↦ eval e' σ])`. Hoare logic's
     assignment rule (Unit 11) rests on this.
   - ★ Extend the Unit 2 compiler proof to cover variables.
-- **Reading:** *Concrete Semantics* §3.1 (variables and substitution).
+- **Reading:** _Concrete Semantics_ §3.1 (variables and substitution).
 
 ### Unit 4: Values, booleans and runtime errors
 
@@ -157,14 +156,14 @@ proofs by induction helps.
 - **Exercises:**
   - ★ Floor-division test cases that match Python (`-7 / 2 = -4`, and so on).
   - ★★ Short-circuiting: `eval (and (lit false) e) σ = ok (bool false)` for
-    *every* `e`, including ones that would raise an error.
+    _every_ `e`, including ones that would raise an error.
   - ★★ Find a counterexample to `eval (not (not e)) σ = eval e σ`, then prove
     a version with a hypothesis that makes it true. This is the motivation for
     Unit 5.
   - ★★ Update constant folding so it preserves errors. Folding `1 / 0` to
     anything is a bug.
-- **Reading:** *Functional Programming in Lean*, "Monads"; *Concrete
-  Semantics* §3.2.
+- **Reading:** _Functional Programming in Lean_, "Monads"; _Concrete
+  Semantics_ §3.2.
 
 ### Unit 5: Static types
 
@@ -179,7 +178,7 @@ proofs by induction helps.
   - ★★★ **Type soundness:** if `HasType Γ e τ` and `σ` is well-typed, then
     `eval e σ` is never `error typeError`, and when it returns a value, that
     value has type `τ`.
-- **Reading:** *Concrete Semantics* ch. 9; *Software Foundations* (PLF),
+- **Reading:** _Concrete Semantics_ ch. 9; _Software Foundations_ (PLF),
   "Types".
 
 ### Unit 6: Statements and big-step semantics
@@ -194,8 +193,8 @@ proofs by induction helps.
   - ★★ The big-step relation is deterministic.
   - ★★★ Statement type soundness: well-typed statements never give
     `typeError`, and they keep the store well-typed.
-- **Reading:** *Concrete Semantics* §7.1–7.2; *Software Foundations* (LF),
-  "Imp" (`ceval`); *Hitchhiker's Guide to Logical Verification*, "Operational
+- **Reading:** _Concrete Semantics_ §7.1–7.2; _Software Foundations_ (LF),
+  "Imp" (`ceval`); _Hitchhiker's Guide to Logical Verification_, "Operational
   Semantics".
 
 ### Unit 7: Loops and non-termination
@@ -211,8 +210,8 @@ proofs by induction helps.
   - ★★ **Adequacy:** `⟨s, σ⟩ ⇓ o → ∃ n, execFuel n s σ = some o`.
   - ★★ `while true {}` has no outcome.
   - ★★ Extend determinism and type soundness to loops.
-- **Reading:** *Software Foundations* (LF), "ImpCEvalFun"; *Concrete
-  Semantics* §7.2.
+- **Reading:** _Software Foundations_ (LF), "ImpCEvalFun"; _Concrete
+  Semantics_ §7.2.
 
 ### Unit 8: Program equivalence and optimization
 
@@ -228,7 +227,7 @@ proofs by induction helps.
     preserves behaviour.
   - ★★★ (challenge) Dead-assignment elimination using liveness analysis. Note
     that `x := 1 / 0; x := 2` cannot drop the first assignment.
-- **Reading:** *Software Foundations* (PLF), "Equiv".
+- **Reading:** _Software Foundations_ (PLF), "Equiv".
 
 ### Unit 9: Small-step semantics
 
@@ -243,10 +242,10 @@ proofs by induction helps.
   - ★★ `while true {}` diverges.
   - ★★ Type soundness as progress and preservation: a well-typed configuration
     is final, an error other than `typeError`, or can take a step.
-- **Reading:** *Software Foundations* (PLF), "Smallstep"; *Concrete
-  Semantics* §7.3.
+- **Reading:** _Software Foundations_ (PLF), "Smallstep"; _Concrete
+  Semantics_ §7.3.
 
-### Unit 10: Compiling Boa to the BVM *(2 weeks)*
+### Unit 10: Compiling Boa to the BVM _(2 weeks)_
 
 - **Language:** Boa-Loop, compiled to the full BVM (pc, jumps, store, errors).
 - **Topics:** compiling booleans and short-circuiting using control flow;
@@ -264,7 +263,7 @@ proofs by induction helps.
     program compiles to a non-terminating machine run.
 - **Discussion:** why forward simulation plus a deterministic machine gives
   backward simulation, and how CompCert structures the same proof.
-- **Reading:** *Concrete Semantics* ch. 8; Leroy's lectures; Leroy, "Formal
+- **Reading:** _Concrete Semantics_ ch. 8; Leroy's lectures; Leroy, "Formal
   verification of a realistic compiler" (CACM 2009).
 
 ### Unit 11: Hoare logic
@@ -280,8 +279,8 @@ proofs by induction helps.
   - ★★ Verify: swapping two variables, `max`, the sum loop from LANGUAGE.md,
     and division by repeated subtraction.
   - ★★★ Verify GCD by repeated subtraction.
-- **Reading:** *Software Foundations* (PLF), "Hoare" and "Hoare2"; *Concrete
-  Semantics* ch. 12; *Hitchhiker's Guide*, "Hoare Logic".
+- **Reading:** _Software Foundations_ (PLF), "Hoare" and "Hoare2"; _Concrete
+  Semantics_ ch. 12; _Hitchhiker's Guide_, "Hoare Logic".
 
 ### Unit 12: Verification-condition generation (a mini Dafny)
 
@@ -294,10 +293,10 @@ proofs by induction helps.
     in the sense of LANGUAGE.md §6.
   - ★★ Verify every Unit 11 program again, now mostly automatically.
   - ★★★ (challenge) Total correctness with a `decreases` clause.
-- **Reading:** *Software Foundations* (PLF), "Hoare2" (decorated programs);
-  *Concrete Semantics* §12.2–12.4.
+- **Reading:** _Software Foundations_ (PLF), "Hoare2" (decorated programs);
+  _Concrete Semantics_ §12.2–12.4.
 
-### Unit 13: Static analysis by abstract interpretation *(optional)*
+### Unit 13: Static analysis by abstract interpretation _(optional)_
 
 - **Topics:** abstract domains (sign, then intervals); concretization; abstract
   evaluation; computing fixpoints for loops, including widening for intervals;
@@ -306,7 +305,7 @@ proofs by induction helps.
   - ★★ Sign analysis, with a soundness proof.
   - ★★★ Interval analysis, with a proof that a program the analysis accepts as
     "safe" can never produce `divByZero`.
-- **Reading:** *Concrete Semantics* ch. 10 and 13.
+- **Reading:** _Concrete Semantics_ ch. 10 and 13.
 
 ### Unit 14: Front end and the end-to-end theorem
 
@@ -321,7 +320,7 @@ proofs by induction helps.
   - ★★★ **The end-to-end theorem:** if a program parses, type-checks and has
     valid VCs, then running its compiled BVM code from any valid starting state
     either diverges or halts in a state satisfying `ensures`.
-- **Reading:** *Metaprogramming in Lean 4*, the chapters on syntax and macros.
+- **Reading:** _Metaprogramming in Lean 4_, the chapters on syntax and macros.
 
 ---
 
@@ -345,16 +344,16 @@ proofs by induction helps.
 
 All of these are free online.
 
-- Christiansen, *Functional Programming in Lean*: the Lean language.
-- Avigad, de Moura, Kong, Ullrich, *Theorem Proving in Lean 4*: proofs and
+- Christiansen, _Functional Programming in Lean_: the Lean language.
+- Avigad, de Moura, Kong, Ullrich, _Theorem Proving in Lean 4_: proofs and
   tactics.
-- Baanen, Bentkamp, Blanchette, Hölzl, Limperg, *The Hitchhiker's Guide to
-  Logical Verification* (Lean 4 edition): semantics and Hoare logic in Lean.
-- Nipkow, Klein, *Concrete Semantics*: the main text for the course's
+- Baanen, Bentkamp, Blanchette, Hölzl, Limperg, _The Hitchhiker's Guide to
+  Logical Verification_ (Lean 4 edition): semantics and Hoare logic in Lean.
+- Nipkow, Klein, _Concrete Semantics_: the main text for the course's
   structure. It uses Isabelle, but the ideas carry over to Lean directly.
-- Pierce et al., *Software Foundations*, Vol. 1–2: the same material in
+- Pierce et al., _Software Foundations_, Vol. 1–2: the same material in
   Coq/Rocq, with many exercises.
-- Leroy, *Mechanized Semantics* (Collège de France lectures): compilers and
+- Leroy, _Mechanized Semantics_ (Collège de France lectures): compilers and
   simulation proofs.
-- *Metaprogramming in Lean 4*: syntax extensions (Unit 14).
-- The *Lean Language Reference*: tactic documentation, including `grind`.
+- _Metaprogramming in Lean 4_: syntax extensions (Unit 14).
+- The _Lean Language Reference_: tactic documentation, including `grind`.

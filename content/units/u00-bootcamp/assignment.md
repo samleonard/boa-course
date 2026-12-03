@@ -2,12 +2,15 @@
 
 ## Part A: Create your project
 
-1. Create a library project **outside** this course repository:
+1. Create a library project **outside** this course repository, in a
+   directory of your choosing:
    ```
-   cd ~/repos
-   lake new boa lib
-   cd boa && git init
+   mkdir boa-project && cd boa-project
+   lake init boa lib
+   git init
    ```
+   The name `boa` matters: it makes the root module `Boa`. The directory name
+   doesn't.
    You should have a library whose root module is `Boa` (the file
    `Boa.lean`). Every assignment's grader starts with `import Boa`, so
    `Boa.lean` must import all of your other modules.

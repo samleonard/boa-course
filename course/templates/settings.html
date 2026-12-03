@@ -4,7 +4,7 @@
 <h1>Settings</h1>
 <form method="post">
   <p><label for="project_path"><strong>Project path</strong></label><br>
-    <span class="muted">The git repository holding your Boa project (for example <code>~/repos/boa</code>).</span></p>
+    <span class="muted">The git repository holding your Boa project (for example <code>/path/to/boa-project</code>).</span></p>
   <p><input type="text" id="project_path" name="project_path" value="{{ settings.project_path or '' }}"></p>
   <button type="submit">Save</button>
 </form>

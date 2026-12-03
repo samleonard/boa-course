@@ -4,7 +4,7 @@ This repository is the **course**: the syllabus, lectures, assignments and
 autograders, plus a small website that runs on your machine. It contains no
 solutions.
 
-Your **project** is a separate Lean repository (for example `~/repos/boa`)
+Your **project** is a separate Lean repository, anywhere outside this one,
 that you build up over the whole course. You submit homework by submitting a
 snapshot of that project.
 
@@ -65,6 +65,6 @@ fixed.
 
 ## Feedback
 
-To get a review, ask Claude to "review my unit N submission". It writes
-`feedback.md` into the submission's folder, and the site shows it on the
-submission page.
+Any `feedback.md` placed in a submission's folder appears on its submission
+page. If you're taking the course with an AI assistant as instructor (for
+example Claude Code), ask it to review a submission and write that file.
