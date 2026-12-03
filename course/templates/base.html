@@ -6,11 +6,14 @@
   {% block head %}{% endblock %}
   <link rel="stylesheet" href="{{ url_for('pygments_css') }}">
   <style>
-    :root { --fg: #1d1d1f; --muted: #6e6e73; --line: #e2e2e6; --accent: #2a5db0;
-            --pass: #1e7d34; --fail: #b3261e; --run: #8a6d00; }
+    :root { color-scheme: dark;
+            --bg: #0f1115; --bg-side: #15181e; --bg-code: #161b22; --bg-inline: #1f242c; --bg-th: #1a1e25;
+            --fg: #e3e6eb; --muted: #8b929c; --line: #2a2f37; --accent: #6ea8fe; --on-accent: #0b1220;
+            --pass: #4cc26b; --fail: #ff6b61; --run: #e3b341;
+            --flash-bg: #2b2210; --flash-line: #6b5420; }
     * { box-sizing: border-box; }
-    body { margin: 0; font: 16px/1.55 -apple-system, system-ui, sans-serif; color: var(--fg); display: flex; min-height: 100vh; }
-    nav { width: 15rem; flex-shrink: 0; border-right: 1px solid var(--line); padding: 1.25rem 1rem; font-size: 14px; background: #fafafa; }
+    body { margin: 0; font: 16px/1.55 -apple-system, system-ui, sans-serif; color: var(--fg); background: var(--bg); display: flex; min-height: 100vh; }
+    nav { width: 15rem; flex-shrink: 0; border-right: 1px solid var(--line); padding: 1.25rem 1rem; font-size: 14px; background: var(--bg-side); }
     nav h1 { font-size: 15px; margin: 0 0 1rem; }
     nav h1 a { color: var(--fg); }
     nav h2 { font-size: 11px; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); margin: 1.25rem 0 .4rem; }
@@ -19,25 +22,25 @@
     main { flex: 1; max-width: 52rem; padding: 2rem 2.5rem 4rem; }
     a { color: var(--accent); text-decoration: none; }
     a:hover { text-decoration: underline; }
-    pre { background: #f6f8fa; border: 1px solid var(--line); border-radius: 6px; padding: .75rem 1rem; overflow-x: auto; font-size: 13px; line-height: 1.45; }
+    pre { background: var(--bg-code); color: var(--fg); border: 1px solid var(--line); border-radius: 6px; padding: .75rem 1rem; overflow-x: auto; font-size: 13px; line-height: 1.45; }
     code { font: 13px ui-monospace, SFMono-Regular, Menlo, monospace; }
-    :not(pre) > code { background: #f2f2f4; padding: .1em .3em; border-radius: 4px; }
+    :not(pre) > code { background: var(--bg-inline); padding: .1em .3em; border-radius: 4px; }
     table { border-collapse: collapse; margin: 1rem 0; font-size: 14px; }
     th, td { border: 1px solid var(--line); padding: .35rem .6rem; text-align: left; vertical-align: top; }
-    th { background: #f6f6f8; }
+    th { background: var(--bg-th); }
     .tabs { display: flex; gap: 1rem; border-bottom: 1px solid var(--line); margin-bottom: 1.5rem; }
     .tabs a { padding: .4rem 0; color: var(--muted); }
     .tabs a.active { color: var(--fg); border-bottom: 2px solid var(--fg); }
-    .flash { background: #fff4e5; border: 1px solid #f0c36d; padding: .6rem .9rem; border-radius: 6px; margin-bottom: 1rem; }
+    .flash { background: var(--flash-bg); border: 1px solid var(--flash-line); padding: .6rem .9rem; border-radius: 6px; margin-bottom: 1rem; }
     .muted { color: var(--muted); font-size: 14px; }
     .status { font-weight: 600; font-size: 13px; text-transform: uppercase; letter-spacing: .03em; }
     .status.passed { color: var(--pass); }
     .status.failed, .status.error { color: var(--fail); }
     .status.queued, .status.running, .status.pending { color: var(--run); }
     .status.skipped { color: var(--muted); }
-    button { font: inherit; padding: .45rem 1rem; border-radius: 6px; border: 1px solid var(--accent); background: var(--accent); color: white; cursor: pointer; }
-    button.secondary { background: white; color: var(--accent); }
-    input[type=text] { font: inherit; padding: .4rem .6rem; width: 100%; border: 1px solid var(--line); border-radius: 6px; }
+    button { font: inherit; padding: .45rem 1rem; border-radius: 6px; border: 1px solid var(--accent); background: var(--accent); color: var(--on-accent); font-weight: 600; cursor: pointer; }
+    button.secondary { background: transparent; color: var(--accent); }
+    input[type=text] { font: inherit; padding: .4rem .6rem; width: 100%; border: 1px solid var(--line); border-radius: 6px; background: var(--bg-code); color: var(--fg); }
     details { margin: .5rem 0; }
     summary { cursor: pointer; }
     .panel { border: 1px solid var(--line); border-radius: 8px; padding: 1rem 1.25rem; margin: 1.5rem 0; }

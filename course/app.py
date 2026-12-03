@@ -61,7 +61,7 @@ def inject_nav() -> dict:
 
 @app.get("/static/pygments.css")
 def pygments_css() -> Response:
-    css = HtmlFormatter().get_style_defs("pre")
+    css = HtmlFormatter(style="github-dark").get_style_defs("pre")
     return Response(css, mimetype="text/css")
 
 
