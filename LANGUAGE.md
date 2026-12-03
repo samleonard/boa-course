@@ -1,9 +1,9 @@
-# The Kite Language Specification
+# The Boa Language Specification
 
-Kite is the toy language for this course. It is a small, statically typed,
+Boa is the toy language for this course. It is a small, statically typed,
 imperative language with Python-flavoured syntax and built-in specifications
-(`requires`, `ensures`, `invariant`, `assert`). It compiles to the **Kite
-Virtual Machine (KVM)**, a stack machine.
+(`requires`, `ensures`, `invariant`, `assert`). It compiles to the **Boa
+Virtual Machine (BVM)**, a stack machine.
 
 This document describes the *full* language. You implement it in your own
 project, one subset at a time (see §8, Feature schedule). This
@@ -99,7 +99,7 @@ Lean proofs always means mathematical equality.
 
 ## 4. Abstract syntax
 
-This is the end-of-course shape of the required interface, in namespace `Kite`.
+This is the end-of-course shape of the required interface, in namespace `Boa`.
 Earlier assignments require subsets of it; Units 1–3, for example, use
 `Expr.num` before `Val` exists. Your project will change to match as the course
 goes on.
@@ -176,7 +176,7 @@ A program is **well-formed** if its declared names are distinct, `requires` and
 `ensures` have type `bool`, and the body is ok in the context the declarations
 build. Using an undeclared variable is a type error.
 
-Kite is stricter than Python here: `1 == true` is a static type error (in
+Boa is stricter than Python here: `1 == true` is a static type error (in
 Python it is `True`), and `and`/`or` take and return booleans only (in Python,
 `0 and 5` evaluates to `0`).
 
@@ -210,7 +210,7 @@ A store `σ` is **well-typed** for `Γ` if `Γ x = some τ` implies `σ x` has t
 - `/` and `%` are **floor** division and modulo, as in Python's `//` and `%`
   (Lean's `Int.fdiv` and `Int.fmod`, *not* Lean's default `/`, which rounds
   differently). For example, `-7 / 2 = -4`, `-7 % 2 = 1` and `7 % -2 = -1`.
-- `e / 0` and `e % 0` give `divByZero`. (Lean defines `x / 0 = 0`; Kite does
+- `e / 0` and `e % 0` give `divByZero`. (Lean defines `x / 0 = 0`; Boa does
   not.)
 - `e₁ and e₂`: evaluate `e₁`. If it is `false`, the result is `false` and `e₂`
   is **not evaluated**, so `false and 1/0` is `false`. If it is `true`, the
@@ -251,7 +251,7 @@ an `assert` from a valid starting state is incorrect.
 
 ---
 
-## 7. The Kite Virtual Machine (KVM)
+## 7. The Boa Virtual Machine (BVM)
 
 Machine values are plain `Int`s, with booleans encoded as `0` (false) and `1`
 (true).
@@ -304,16 +304,16 @@ Unit 2 uses a smaller machine with no `pc`, no jumps and no store:
 
 | Unit | Subset            | Adds                                                        |
 |------|-------------------|-------------------------------------------------------------|
-| 1–2  | Kite-Arith        | int literals, `+ - *`, unary `-`; mini-KVM                  |
-| 3    | Kite-Vars         | variables, stores; `load`                                   |
-| 4    | Kite-Expr         | `Val`, booleans, `/ %`, comparisons, `and or not`, errors   |
-| 5    | Kite-Expr (typed) | type checker                                                |
-| 6    | Kite-Straight     | `skip`, `:=`, `;`, `if`, `assert`                           |
-| 7    | Kite-Loop         | `while`                                                     |
+| 1–2  | Boa-Arith        | int literals, `+ - *`, unary `-`; mini-BVM                  |
+| 3    | Boa-Vars         | variables, stores; `load`                                   |
+| 4    | Boa-Expr         | `Val`, booleans, `/ %`, comparisons, `and or not`, errors   |
+| 5    | Boa-Expr (typed) | type checker                                                |
+| 6    | Boa-Straight     | `skip`, `:=`, `;`, `if`, `assert`                           |
+| 7    | Boa-Loop         | `while`                                                     |
 | 9    | (same)            | small-step semantics                                        |
-| 10   | Kite-Loop         | full KVM with jumps; statement compiler                     |
-| 11–12| Kite              | `invariant`, `requires`, `ensures`, programs                |
-| 14   | Kite              | concrete syntax, parser, CLI                                |
+| 10   | Boa-Loop         | full BVM with jumps; statement compiler                     |
+| 11–12| Boa              | `invariant`, `requires`, `ensures`, programs                |
+| 14   | Boa              | concrete syntax, parser, CLI                                |
 
 ---
 
@@ -328,4 +328,4 @@ document when someone takes it on.
 - **Arrays:** `int[]` with indexing, length and an `outOfBounds` error.
 - **`old(x)`** in `ensures`, and a `decreases` clause for total correctness.
 - **Python front end:** translate a Python subset, via CPython's `ast` module
-  and JSON, into Kite.
+  and JSON, into Boa.

@@ -1,7 +1,7 @@
 -- title: Prove `rev_rev`
-import Kite
+import Boa
 
-open Kite.Warmup
+open Boa.Warmup
 
 theorem check_rev_rev : ∀ {α : Type} (xs : List α), rev (rev xs) = xs :=
   @rev_rev

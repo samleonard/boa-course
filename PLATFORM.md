@@ -4,7 +4,7 @@ This repository is the **course**: the syllabus, lectures, assignments and
 autograders, plus a small website that runs on your machine. It contains no
 solutions.
 
-Your **project** is a separate Lean repository (for example `~/repos/kite`)
+Your **project** is a separate Lean repository (for example `~/repos/boa`)
 that you build up over the whole course. You submit homework by submitting a
 snapshot of that project.
 
@@ -31,8 +31,8 @@ state/             git-ignored: settings.json and submissions/
 
 ## Your project
 
-- It is a Lake project with a library whose root module is `Kite`. Every
-  grader starts with `import Kite`.
+- It is a Lake project with a library whose root module is `Boa`. Every
+  grader starts with `import Boa`.
 - It provides the names and theorem statements listed in each assignment's
   **required interface**. Everything else (file layout, helper lemmas, proof
   style) is up to you.

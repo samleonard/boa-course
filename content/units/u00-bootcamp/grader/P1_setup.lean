@@ -1,4 +1,4 @@
 -- title: Project builds and `hello` exists
-import Kite
+import Boa
 
-#guard Kite.Warmup.hello == "Hello, Kite!"
+#guard Boa.Warmup.hello == "Hello, Boa!"

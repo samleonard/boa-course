@@ -1,7 +1,7 @@
 -- title: `app`, `rev` and `len` on test inputs
-import Kite
+import Boa
 
-open Kite.Warmup
+open Boa.Warmup
 
 example : app ([] : List Nat) [] = [] := rfl
 example : app [1, 2] [3, 4] = [1, 2, 3, 4] := rfl

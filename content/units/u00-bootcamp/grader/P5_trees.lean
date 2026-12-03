@@ -1,7 +1,7 @@
 -- title: Trees: `mirror`, `size`, `mirror_mirror`, `size_mirror`
-import Kite
+import Boa
 
-open Kite.Warmup
+open Boa.Warmup
 
 def sample : Tree Nat := .node (.node .leaf 1 .leaf) 2 (.node .leaf 3 (.node .leaf 4 .leaf))
 

@@ -1,7 +1,7 @@
 -- title: Prove `len_app`
-import Kite
+import Boa
 
-open Kite.Warmup
+open Boa.Warmup
 
 theorem check_len_app :
     ∀ {α : Type} (xs ys : List α), len (app xs ys) = len xs + len ys :=

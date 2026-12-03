@@ -1,10 +1,10 @@
 # Verified Language Implementation in Lean 4
 
-A self-paced, college-style course: build a small language (Kite) in Lean and
+A self-paced, college-style course: build a small language (Boa) in Lean and
 prove its interpreter, type checker, compiler and verifier correct.
 
 - [SYLLABUS.md](SYLLABUS.md): units, topics and readings
-- [LANGUAGE.md](LANGUAGE.md): the Kite language specification
+- [LANGUAGE.md](LANGUAGE.md): the Boa language specification
 - [PLATFORM.md](PLATFORM.md): how the local course site, submissions and grading work
 
 ## Start

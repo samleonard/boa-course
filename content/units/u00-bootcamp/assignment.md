@@ -5,19 +5,19 @@
 1. Create a library project **outside** this course repository:
    ```
    cd ~/repos
-   lake new kite lib
-   cd kite && git init
+   lake new boa lib
+   cd boa && git init
    ```
-   You should have a library whose root module is `Kite` (the file
-   `Kite.lean`). Every assignment's grader starts with `import Kite`, so
-   `Kite.lean` must import all of your other modules.
+   You should have a library whose root module is `Boa` (the file
+   `Boa.lean`). Every assignment's grader starts with `import Boa`, so
+   `Boa.lean` must import all of your other modules.
 2. Make sure `lake build` succeeds, then commit.
 3. Open **Settings** on this site and enter the path to the project.
 
 ## Part B: Warm-up exercises
 
-Put this work in a new module, `Kite/Warmup.lean`, inside
-`namespace Kite.Warmup`, and add `import Kite.Warmup` to `Kite.lean`.
+Put this work in a new module, `Boa/Warmup.lean`, inside
+`namespace Boa.Warmup`, and add `import Boa.Warmup` to `Boa.lean`.
 
 **Rules:** write every function yourself by pattern matching. Don't call
 `List.append`, `++`, `List.reverse` or `List.length`, and don't use library
@@ -30,9 +30,9 @@ types. The proofs (the parts written `sorry` here) are up to you. You may add
 any helper definitions and lemmas you like.
 
 ```lean
-namespace Kite.Warmup
+namespace Boa.Warmup
 
-def hello : String := "Hello, Kite!"
+def hello : String := "Hello, Boa!"
 
 def app {α : Type} : List α → List α → List α := sorry
 def rev {α : Type} : List α → List α := sorry
@@ -53,7 +53,7 @@ def size {α : Type} : Tree α → Nat := sorry        -- number of `node`s
 theorem mirror_mirror {α : Type} (t : Tree α) : mirror (mirror t) = t := sorry
 theorem size_mirror {α : Type} (t : Tree α) : size (mirror t) = size t := sorry
 
-end Kite.Warmup
+end Boa.Warmup
 ```
 
 ### Problems

@@ -4,7 +4,7 @@
 
 ## Course description
 
-We build one small programming language, **Kite** (specified in
+We build one small programming language, **Boa** (specified in
 [LANGUAGE.md](LANGUAGE.md)), one feature at a time. For each feature we write an
 interpreter or compiler in Lean and prove things about it. By the end of the
 course we will have:
@@ -57,7 +57,7 @@ proofs by induction helps.
 
 - **Two repositories.** This repository is the course: lectures, assignments,
   autograders and a local website (see [PLATFORM.md](PLATFORM.md)). Your
-  implementation of Kite lives in a **separate project** that you build up all
+  implementation of Boa lives in a **separate project** that you build up all
   semester, changing it as each unit adds features. You submit homework by
   submitting a snapshot (a commit) of that project through the local site.
 - **Per-unit material.**
@@ -93,7 +93,7 @@ proofs by induction helps.
   a functional language: `inductive`, `structure`, pattern matching, structural
   recursion, `#eval`. Propositions as types. Core tactics: `intro`, `exact`,
   `apply`, `rfl`, `rw`, `simp`, `cases`, `induction`, `omega`.
-- **Exercises:** create your project (a Lake project with a `Kite` library,
+- **Exercises:** create your project (a Lake project with a `Boa` library,
   on the course's Lean version) and submit it once to check the submission
   pipeline end to end. Then: list functions (`append`, `reverse`, `length`); prove
   `reverse (reverse l) = l`; binary trees with `mirror (mirror t) = t` and
@@ -104,7 +104,7 @@ proofs by induction helps.
 
 ### Unit 1: Arithmetic expressions
 
-- **Language:** Kite-Arith, with int literals, `+ - *` and unary `-`.
+- **Language:** Boa-Arith, with int literals, `+ - *` and unary `-`.
 - **Topics:** abstract syntax as an inductive type; an evaluator as a recursive
   function; `deriving Repr, DecidableEq`; `@[simp]` lemmas; structural
   induction on syntax trees.
@@ -119,7 +119,7 @@ proofs by induction helps.
 
 ### Unit 2: A stack machine and the first compiler
 
-- **Language:** Kite-Arith, compiled to the mini-KVM (`push add sub mul neg`).
+- **Language:** Boa-Arith, compiled to the mini-BVM (`push add sub mul neg`).
 - **Topics:** an instruction set and `exec`; `compile`; why the obvious theorem
   can't be proved by induction directly, and how generalizing over the rest of
   the code and the stack fixes it; lemmas about `exec` over `++`.
@@ -134,7 +134,7 @@ proofs by induction helps.
 
 ### Unit 3: Variables and stores
 
-- **Language:** Kite-Vars, which adds variables. The mini-KVM gains `load`.
+- **Language:** Boa-Vars, which adds variables. The mini-BVM gains `load`.
 - **Topics:** stores as functions; `update` and its two key lemmas; function
   extensionality (`funext`); free variables; substitution.
 - **Exercises:**
@@ -149,7 +149,7 @@ proofs by induction helps.
 
 ### Unit 4: Values, booleans and runtime errors
 
-- **Language:** Kite-Expr, the full expression language: `Val`, booleans,
+- **Language:** Boa-Expr, the full expression language: `Val`, booleans,
   `/ %`, comparisons, and short-circuiting `and or not`.
 - **Topics:** `Except` and `do`-notation; reasoning about monadic code
   (`simp` with `bind` lemmas, `split`); floor division and why it differs from
@@ -168,7 +168,7 @@ proofs by induction helps.
 
 ### Unit 5: Static types
 
-- **Language:** Kite-Expr with a type checker.
+- **Language:** Boa-Expr with a type checker.
 - **Topics:** typing as an **inductive predicate** (`HasType Γ e τ`) and as a
   **function** (`typeOf : Ctx → Expr → Option Ty`), and how the two relate;
   rule induction; `cases` on derivations; `Decidable` instances.
@@ -184,7 +184,7 @@ proofs by induction helps.
 
 ### Unit 6: Statements and big-step semantics
 
-- **Language:** Kite-Straight, which adds `skip`, `:=`, `;`, `if` and `assert`.
+- **Language:** Boa-Straight, which adds `skip`, `:=`, `;`, `if` and `assert`.
   There are no loops yet.
 - **Topics:** `Outcome`; big-step semantics as an inductive relation; a total
   `exec` function, which is possible because nothing loops; induction on
@@ -200,7 +200,7 @@ proofs by induction helps.
 
 ### Unit 7: Loops and non-termination
 
-- **Language:** Kite-Loop, which adds `while`.
+- **Language:** Boa-Loop, which adds `while`.
 - **Topics:** why `def exec` no longer passes the termination checker; why
   `partial def` gives you nothing to prove things about; a fuel-based
   interpreter; big-step rules for `while`; the relationship between the two.
@@ -246,9 +246,9 @@ proofs by induction helps.
 - **Reading:** *Software Foundations* (PLF), "Smallstep"; *Concrete
   Semantics* §7.3.
 
-### Unit 10: Compiling Kite to the KVM *(2 weeks)*
+### Unit 10: Compiling Boa to the BVM *(2 weeks)*
 
-- **Language:** Kite-Loop, compiled to the full KVM (pc, jumps, store, errors).
+- **Language:** Boa-Loop, compiled to the full BVM (pc, jumps, store, errors).
 - **Topics:** compiling booleans and short-circuiting using control flow;
   compiling `if`, `while` and `assert`; reasoning about code at an offset
   (`code = pre ++ c ++ post`); program-counter arithmetic, where `omega`
@@ -269,7 +269,7 @@ proofs by induction helps.
 
 ### Unit 11: Hoare logic
 
-- **Language:** Kite, with the `invariant` annotation used for proofs.
+- **Language:** Boa, with the `invariant` annotation used for proofs.
 - **Topics:** assertions as Lean predicates on stores (a shallow embedding);
   Hoare triples defined **semantically**, as partial correctness that includes
   "no runtime errors"; each Hoare rule proved as a theorem; loop invariants.
@@ -285,9 +285,9 @@ proofs by induction helps.
 
 ### Unit 12: Verification-condition generation (a mini Dafny)
 
-- **Language:** full Kite, including `requires`, `ensures` and programs.
+- **Language:** full Boa, including `requires`, `ensures` and programs.
 - **Topics:** weakest preconditions; a VC generator that uses `invariant`
-  annotations; translating Kite boolean expressions into Lean propositions;
+  annotations; translating Boa boolean expressions into Lean propositions;
   discharging the resulting VCs automatically with `simp`, `omega` and `grind`.
 - **Exercises:**
   - ★★★ **VCGen soundness:** if the VCs are provable, the program is correct
@@ -310,16 +310,16 @@ proofs by induction helps.
 
 ### Unit 14: Front end and the end-to-end theorem
 
-- **Topics:** embedding Kite syntax in Lean files with `declare_syntax_cat`
-  and macros, so you can write `[kite| … ]`; a text parser written with Lean's
+- **Topics:** embedding Boa syntax in Lean files with `declare_syntax_cat`
+  and macros, so you can write `[boa| … ]`; a text parser written with Lean's
   parser combinators; a pretty printer; a command-line tool:
-  `lake exe kite run|check|verify|compile file.kite`.
+  `lake exe boa run|check|verify|compile file.boa`.
 - **Exercises:**
   - ★★ Embedded syntax for the whole language.
   - ★★ A parser and printer with the round trip `parse (print p) = some p`,
     either proved or (as a fallback) property-tested with Plausible.
   - ★★★ **The end-to-end theorem:** if a program parses, type-checks and has
-    valid VCs, then running its compiled KVM code from any valid starting state
+    valid VCs, then running its compiled BVM code from any valid starting state
     either diverges or halts in a state satisfying `ensures`.
 - **Reading:** *Metaprogramming in Lean 4*, the chapters on syntax and macros.
 
@@ -328,7 +328,7 @@ proofs by induction helps.
 ## Final project (pick one)
 
 1. **Python front end:** translate a subset of Python (ints, bools, `if`,
-   `while` and assignment) into Kite, using CPython's `ast` module and JSON.
+   `while` and assignment) into Boa, using CPython's `ast` module and JSON.
    Then do differential testing against CPython.
 2. **Procedures:** add first-order recursive procedures with contracts,
    following the sketch in LANGUAGE.md §9. That means semantics, compilation
