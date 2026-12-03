@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% block title %}Home{% endblock %}
+{% block content %}
+<h1>Verified Language Implementation in Lean 4</h1>
+<p>Build the Kite language one feature at a time, and prove it correct.
+  Start with the <a href="{{ url_for('doc', name='syllabus') }}">syllabus</a>.</p>
+
+{% if not project %}
+  <div class="flash">No project set yet. Unit 0 walks you through creating one; then add its path in
+    <a href="{{ url_for('settings') }}">Settings</a>.</div>
+{% else %}
+  <p class="muted">Project: <code>{{ project }}</code></p>
+{% endif %}
+
+<table>
+  <tr><th>Unit</th><th>Status</th><th>Latest submission</th></tr>
+  {% for u, latest in units %}
+    <tr>
+      <td><a href="{{ url_for('unit', unit_id=u.id) }}">{{ u.title }}</a></td>
+      <td>
+        {% if latest %}<span class="status {{ latest.status }}">{{ latest.status }}</span>
+        {% else %}<span class="muted">not submitted</span>{% endif %}
+      </td>
+      <td>
+        {% if latest %}
+          <a href="{{ url_for('submission', unit_id=u.id, number=latest.number) }}">#{{ latest.number }}</a>
+          <span class="muted">{{ latest.created }}</span>
+        {% endif %}
+      </td>
+    </tr>
+  {% endfor %}
+</table>
+{% endblock %}

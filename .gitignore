@@ -1,0 +1,9 @@
+.envrc
+
+# Local course state: settings and submissions (never committed)
+state/
+
+# Python
+.venv/
+__pycache__/
+*.pyc

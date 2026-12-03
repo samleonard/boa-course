@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+{% block title %}{{ unit.title }} #{{ meta.number }}{% endblock %}
+{% block head %}{% if in_progress %}<meta http-equiv="refresh" content="3">{% endif %}{% endblock %}
+{% block content %}
+<p class="muted"><a href="{{ url_for('unit', unit_id=unit.id) }}">{{ unit.title }}</a></p>
+<h1>Submission #{{ meta.number }} — <span class="status {{ meta.status }}">{{ meta.status }}</span></h1>
+<p class="muted">Commit <code>{{ meta.commit[:12] }}</code> {{ meta.subject }} · {{ meta.created }}</p>
+
+{% if meta.dirty %}
+  <div class="flash">Your working tree had uncommitted changes, which were <strong>not</strong> submitted:
+    <pre>{{ meta.dirty | join('\n') }}</pre></div>
+{% endif %}
+
+{% if meta.message %}<pre>{{ meta.message }}</pre>{% endif %}
+
+<table>
+  <tr><th>Problem</th><th>Result</th></tr>
+  {% for p in meta.problems %}
+    <tr>
+      <td>
+        <strong>{{ p.id }}</strong> {{ p.title }}
+        {% if p.output %}
+          <details {{ 'open' if p.status == 'failed' }}><summary class="muted">Lean output</summary><pre>{{ p.output }}</pre></details>
+        {% endif %}
+      </td>
+      <td><span class="status {{ p.status }}">{{ p.status }}</span></td>
+    </tr>
+  {% endfor %}
+</table>
+
+{% if build_log is not none %}
+  <details {{ 'open' if meta.message.startswith('Build failed') }}>
+    <summary>Build log</summary>
+    <pre>{{ build_log or "(empty)" }}</pre>
+  </details>
+{% endif %}
+
+{% if feedback %}
+  <div class="panel"><h2>Feedback</h2>{{ feedback }}</div>
+{% endif %}
+
+{% if not in_progress %}
+  <form method="post" action="{{ url_for('regrade', unit_id=unit.id, number=meta.number) }}">
+    <button type="submit" class="secondary">Regrade this snapshot</button>
+  </form>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% block title %}Settings{% endblock %}
+{% block content %}
+<h1>Settings</h1>
+<form method="post">
+  <p><label for="project_path"><strong>Project path</strong></label><br>
+    <span class="muted">The git repository holding your Kite project (for example <code>~/repos/kite</code>).</span></p>
+  <p><input type="text" id="project_path" name="project_path" value="{{ settings.project_path or '' }}"></p>
+  <button type="submit">Save</button>
+</form>
+<p class="muted">Settings and submissions are stored in <code>state/</code> in the course repository, which git ignores.</p>
+{% endblock %}

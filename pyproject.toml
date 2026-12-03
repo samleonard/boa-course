@@ -1,0 +1,10 @@
+[project]
+name = "lean-course"
+version = "0.1.0"
+description = "Local course site for Verified Language Implementation in Lean 4"
+requires-python = ">=3.12"
+dependencies = [
+    "flask>=3.0",
+    "markdown>=3.5",
+    "pygments>=2.17",
+]

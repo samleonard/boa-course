@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+{% block title %}{{ unit.title }}{% endblock %}
+{% block content %}
+<h1>{{ unit.title }}</h1>
+<div class="tabs">
+  <a href="{{ url_for('unit', unit_id=unit.id, tab='lecture') }}" class="{{ 'active' if tab == 'lecture' }}">Lecture</a>
+  <a href="{{ url_for('unit', unit_id=unit.id) }}" class="{{ 'active' if tab != 'lecture' }}">Assignment</a>
+</div>
+
+{{ body or "Nothing here yet." }}
+
+{% if tab != 'lecture' %}
+<div class="panel">
+  <h2>Submit</h2>
+  {% if project %}
+    <p class="muted">Submits the latest commit (<code>HEAD</code>) of <code>{{ project }}</code>.
+      Uncommitted changes are not included.</p>
+    <form method="post" action="{{ url_for('submit', unit_id=unit.id) }}">
+      <button type="submit">Submit HEAD</button>
+    </form>
+  {% else %}
+    <p>Set your project path in <a href="{{ url_for('settings') }}">Settings</a> first.</p>
+  {% endif %}
+
+  {% if submissions %}
+    <h3>Submissions</h3>
+    <table>
+      <tr><th>#</th><th>Status</th><th>Commit</th><th>When</th></tr>
+      {% for s in submissions %}
+        <tr>
+          <td><a href="{{ url_for('submission', unit_id=unit.id, number=s.number) }}">{{ s.number }}</a></td>
+          <td><span class="status {{ s.status }}">{{ s.status }}</span></td>
+          <td><code>{{ s.commit[:8] }}</code> {{ s.subject }}</td>
+          <td class="muted">{{ s.created }}</td>
+        </tr>
+      {% endfor %}
+    </table>
+  {% endif %}
+</div>
+{% endif %}
+{% endblock %}
