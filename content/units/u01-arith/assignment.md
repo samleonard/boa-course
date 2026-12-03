@@ -81,7 +81,7 @@ the node using **exactly** these rules:
 
 | Rewrite | |
 |---|---|
-| an operation on two literals | the literal it computes (as in `fold`) |
+| an operation whose operands are all literals (including `neg (num n)`) | the literal it computes (as in `fold`) |
 | `e + 0`, `0 + e` | `e` |
 | `e - 0` | `e` |
 | `e * 1`, `1 * e` | `e` |

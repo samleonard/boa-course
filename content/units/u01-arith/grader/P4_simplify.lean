@@ -14,6 +14,9 @@ open Boa Expr
 #guard simplify (mul (num 0) (var "x")) == num 0
 #guard simplify (neg (neg (var "x"))) == var "x"
 #guard simplify (add (num 2) (num 3)) == num 5
+#guard simplify (neg (num 4)) == num (-4)
+#guard simplify (sub (num 2) (num 5)) == num (-3)
+#guard simplify (mul (num 2) (num 3)) == num 6
 -- bottom-up: children are simplified first
 #guard simplify (mul (var "x") (add (num 2) (num (-2)))) == num 0
 #guard simplify (sub (add (var "x") (num 0)) (mul (num 0) (var "y"))) == var "x"
