@@ -295,8 +295,9 @@ A step executes `code[pc]`:
   The compiler expresses them with the instructions above; short-circuiting is
   done with jumps.
 
-Unit 2 uses a smaller machine with no `pc`, no jumps and no store:
-`exec : List Instr → List Int → List Int` with just `push add sub mul neg`.
+Unit 2 uses a smaller machine with no `pc`, no jumps and a read-only store:
+`exec : Env → List Instr → List Int → List Int` with just
+`push load add sub mul neg`.
 
 ---
 
@@ -304,8 +305,8 @@ Unit 2 uses a smaller machine with no `pc`, no jumps and no store:
 
 | Unit | Subset            | Adds                                                        |
 |------|-------------------|-------------------------------------------------------------|
-| 1–2  | Boa-Arith        | int literals, `+ - *`, unary `-`; mini-BVM                  |
-| 3    | Boa-Vars         | variables, stores; `load`                                   |
+| 1–2  | Boa-Arith        | int literals, variables, `+ - *`, unary `-`; mini-BVM       |
+| 3    | Boa-Arith        | store update, free variables, substitution                  |
 | 4    | Boa-Expr         | `Val`, booleans, `/ %`, comparisons, `and or not`, errors   |
 | 5    | Boa-Expr (typed) | type checker                                                |
 | 6    | Boa-Straight     | `skip`, `:=`, `;`, `if`, `assert`                           |

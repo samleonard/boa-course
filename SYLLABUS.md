@@ -103,38 +103,40 @@ proofs by induction helps.
 
 ### Unit 1: Arithmetic expressions
 
-- **Language:** Boa-Arith, with int literals, `+ - *` and unary `-`.
+- **Language:** Boa-Arith, with int literals, variables, `+ - *` and unary
+  `-`. Variables get their values from an environment `String → Int`.
 - **Topics:** abstract syntax as an inductive type; an evaluator as a recursive
-  function; `deriving Repr, DecidableEq`; `@[simp]` lemmas; structural
-  induction on syntax trees.
+  function; `deriving Repr, DecidableEq`; structural induction on syntax
+  trees; smart constructors; `split` on `match`.
 - **Exercises:**
-  - ★ `eval` agrees with hand-computed examples (`#eval`, `decide`).
+  - ★ `eval` agrees with hand-computed examples.
   - ★★ A constant folder `fold : Expr → Expr`, and a proof that
-    `eval (fold e) = eval e`.
-  - ★★ Algebraic simplifications (`e + 0 → e`, `e * 1 → e`, `e * 0 → 0`),
+    `eval env (fold e) = eval env e`.
+  - ★★ Closed expressions (no variables) fold to a single literal.
+  - ★★ Algebraic simplifications (`e + 0 → e`, `e * 1 → e`, `e * 0 → 0`, …),
     proven correct.
 - **Reading:** _Concrete Semantics_ §3.1; _Software Foundations_ (LF), "Imp",
   first half.
 
 ### Unit 2: A stack machine and the first compiler
 
-- **Language:** Boa-Arith, compiled to the mini-BVM (`push add sub mul neg`).
+- **Language:** Boa-Arith, compiled to the mini-BVM (`push load add sub mul neg`).
 - **Topics:** an instruction set and `exec`; `compile`; why the obvious theorem
   can't be proved by induction directly, and how generalizing over the rest of
   the code and the stack fixes it; lemmas about `exec` over `++`.
 - **Exercises:**
-  - ★★ `exec (compile e ++ is) s = exec is (eval e :: s)`, and the corollary
-    `exec (compile e) [] = [eval e]`.
+  - ★★ `exec env (compile e ++ is) s = exec env is (eval env e :: s)`, and
+    the corollary `exec env (compile e) [] = [eval env e]`.
   - ★★ Compiled code never underflows the stack.
   - ★★★ A function `depth : Expr → Nat` that gives the maximum stack height
     used, and a proof that it's exact.
 - **Reading:** _Concrete Semantics_ §3.3; Leroy, _Mechanized Semantics_
   lectures, "Compiling IMP to a virtual machine".
 
-### Unit 3: Variables and stores
+### Unit 3: Stores, free variables and substitution
 
-- **Language:** Boa-Vars, which adds variables. The mini-BVM gains `load`.
-- **Topics:** stores as functions; `update` and its two key lemmas; function
+- **Language:** Boa-Arith (no new syntax).
+- **Topics:** updating a store; `update` and its two key lemmas; function
   extensionality (`funext`); free variables; substitution.
 - **Exercises:**
   - ★ `update_same` and `update_other`.
@@ -143,7 +145,6 @@ proofs by induction helps.
   - ★★ **Substitution lemma:**
     `eval (subst x e' e) σ = eval e (σ[x ↦ eval e' σ])`. Hoare logic's
     assignment rule (Unit 11) rests on this.
-  - ★ Extend the Unit 2 compiler proof to cover variables.
 - **Reading:** _Concrete Semantics_ §3.1 (variables and substitution).
 
 ### Unit 4: Values, booleans and runtime errors
