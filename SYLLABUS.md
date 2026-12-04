@@ -121,17 +121,18 @@ proofs by induction helps.
 ### Unit 2: A stack machine and the first compiler
 
 - **Language:** Boa-Arith, compiled to the mini-BVM (`push load add sub mul neg`).
-- **Topics:** an instruction set and `exec`; `compile`; why the obvious theorem
-  can't be proved by induction directly, and how generalizing over the rest of
-  the code and the stack fixes it; lemmas about `exec` over `++`.
+- **Topics:** an instruction set and `exec`; `Option` for failure; `compile`;
+  why the obvious theorem can't be proved by induction directly, and how
+  generalizing over the rest of the code and the stack fixes it; lemmas about
+  `exec` over `++`; existentials; a static check and its soundness.
 - **Exercises:**
   - ★★ `exec env (compile e ++ is) s = exec env is (eval env e :: s)`, and
-    the corollary `exec env (compile e) [] = [eval env e]`.
-  - ★★ Compiled code never underflows the stack.
-  - ★★★ A function `depth : Expr → Nat` that gives the maximum stack height
-    used, and a proof that it's exact.
-- **Reading:** _Concrete Semantics_ §3.3; Leroy, _Mechanized Semantics_
-  lectures, "Compiling IMP to a virtual machine".
+    the corollary `exec env (compile e) [] = some [eval env e]`.
+  - ★★ `exec` over `++` is `Option.bind`.
+  - ★★ A static stack-height check, and a proof that compiled code passes it.
+  - ★★★ The check is sound: code that passes it never underflows.
+- **Reading:** _Concrete Semantics_ §2.4 and §3.3; Leroy, _Mechanized
+  Semantics_ lectures, "Compiling IMP to a virtual machine".
 
 ### Unit 3: Stores, free variables and substitution
 

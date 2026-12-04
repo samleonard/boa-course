@@ -296,8 +296,8 @@ A step executes `code[pc]`:
   done with jumps.
 
 Unit 2 uses a smaller machine with no `pc`, no jumps and a read-only store:
-`exec : Env → List Instr → List Int → List Int` with just
-`push load add sub mul neg`.
+`exec : Env → List Instr → List Int → Option (List Int)` with just
+`push load add sub mul neg`, returning `none` on stack underflow.
 
 ---
 
