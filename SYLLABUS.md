@@ -138,15 +138,20 @@ proofs by induction helps.
 
 - **Language:** Boa-Arith (no new syntax).
 - **Topics:** updating a store; `update` and its two key lemmas; function
-  extensionality (`funext`); free variables; substitution.
+  extensionality (`funext`); `by_cases`; `≠`, `↔` and list membership; free
+  variables; substitution.
 - **Exercises:**
   - ★ `update_same` and `update_other`.
-  - ★★ If two stores agree on `fv e`, then `eval e` gives the same result in
+  - ★★ Equations between stores: shadowing, swapping updates to different
+    variables, and writing back a variable's own value.
+  - ★ `fv`, and `closed e = true ↔ fv e = []`.
+  - ★★ If two stores agree on `fv e`, then `eval` gives the same result in
     both.
   - ★★ **Substitution lemma:**
-    `eval (subst x e' e) σ = eval e (σ[x ↦ eval e' σ])`. Hoare logic's
-    assignment rule (Unit 11) rests on this.
-- **Reading:** _Concrete Semantics_ §3.1 (variables and substitution).
+    `eval env (subst x e' e) = eval (update env x (eval env e')) e`. Hoare
+    logic's assignment rule (Unit 11) rests on this.
+- **Reading:** _Concrete Semantics_ §3.1 (variables and substitution);
+  _Software Foundations_ Vol. 1, "Maps".
 
 ### Unit 4: Values, booleans and runtime errors
 
