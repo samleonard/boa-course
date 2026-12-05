@@ -159,16 +159,18 @@ proofs by induction helps.
   `/ %`, comparisons, and short-circuiting `and or not`.
 - **Topics:** `Except` and `do`-notation; reasoning about monadic code
   (`simp` with `bind` lemmas, `split`); floor division and why it differs from
-  Lean's default `/`; evaluation order and how errors propagate.
+  Lean's default `/`; evaluation order and how errors propagate;
+  counterexamples.
 - **Exercises:**
-  - ★ Floor-division test cases that match Python (`-7 / 2 = -4`, and so on).
-  - ★★ Short-circuiting: `eval (and (lit false) e) σ = ok (bool false)` for
+  - ★ Operators, with floor-division test cases that match Python
+    (`-7 / 2 = -4`, `7 % -2 = -1`, and so on).
+  - ★ Short-circuiting: `eval σ (and (lit false) e) = ok (bool false)` for
     _every_ `e`, including ones that would raise an error.
-  - ★★ Find a counterexample to `eval (not (not e)) σ = eval e σ`, then prove
-    a version with a hypothesis that makes it true. This is the motivation for
-    Unit 5.
-  - ★★ Update constant folding so it preserves errors. Folding `1 / 0` to
-    anything is a bug.
+  - ★★ Find counterexamples to `not (not e) = e` and `e * 0 = 0`, then prove
+    versions with a hypothesis that makes them true. The first motivates
+    Unit 5; the second is Unit 1's `simplify` rule breaking.
+  - ★★ Constant folding that preserves errors. Folding `1 / 0` to anything is
+    a bug.
 - **Reading:** _Functional Programming in Lean_, "Monads"; _Concrete
   Semantics_ §3.2.
 

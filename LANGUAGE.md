@@ -187,7 +187,7 @@ Python it is `True`), and `and`/`or` take and return booleans only (in Python,
 ### Stores, errors and outcomes
 
 ```lean
-def Store := Ident → Val        -- total; unused names read as `int 0`
+abbrev Store := Ident → Val     -- total; unused names read as `int 0`
 
 inductive Error   | typeError | divByZero | assertFail
 inductive Outcome | normal (σ : Store) | error (err : Error)
