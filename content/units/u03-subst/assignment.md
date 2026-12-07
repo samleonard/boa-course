@@ -15,34 +15,46 @@ As before, names, argument order and types must match exactly.
 ```lean
 namespace Boa
 
+-- [study] (ported to the full language in Unit 6, as core)
 def update (env : Env) (x : String) (v : Int) : Env := sorry
 
+-- [study] (ported to the full language in Unit 6, as core)
 theorem update_same (env : Env) (x : String) (v : Int) : update env x v x = v := sorry
 
+-- [study] (ported to the full language in Unit 6, as core)
 theorem update_other (env : Env) (x y : String) (v : Int) (h : y ≠ x) :
     update env x v y = env y := sorry
 
+-- [study]
 theorem update_shadow (env : Env) (x : String) (v w : Int) :
     update (update env x v) x w = update env x w := sorry
 
+-- [study]
 theorem update_comm (env : Env) (x y : String) (v w : Int) (h : x ≠ y) :
     update (update env x v) y w = update (update env y w) x v := sorry
 
+-- [study]
 theorem update_self (env : Env) (x : String) : update env x (env x) = env := sorry
 
+-- [study] (ported to the full language in Unit 13, as core)
 def fv : Expr → List String := sorry
 
+-- [study]
 theorem closed_iff_fv (e : Expr) : closed e = true ↔ fv e = [] := sorry
 
+-- [study] (ported to the full language in Unit 13, as core)
 theorem eval_agree (env₁ env₂ : Env) (e : Expr) (h : ∀ x ∈ fv e, env₁ x = env₂ x) :
     eval env₁ e = eval env₂ e := sorry
 
+-- [study]
 theorem eval_update_not_fv (env : Env) (x : String) (v : Int) (e : Expr)
     (h : x ∉ fv e) :
     eval (update env x v) e = eval env e := sorry
 
+-- [study]
 def subst (x : String) (e' : Expr) : Expr → Expr := sorry
 
+-- [study]
 theorem eval_subst (env : Env) (x : String) (e' e : Expr) :
     eval env (subst x e' e) = eval (update env x (eval env e')) e := sorry
 
@@ -99,8 +111,8 @@ fold anything. It also doesn't substitute again inside the inserted copies of
 `e'`, so `subst "x" (add (var "x") (num 1)) (var "x")` is
 `add (var "x") (num 1)`.
 
-Then prove `eval_subst`. This is the lemma that Hoare logic's assignment rule
-(Unit 11) rests on.
+Then prove `eval_subst`. It's why the textbook assignment rule of Hoare logic
+is correct (see the lecture).
 
 *Hint:* only one case of the induction is interesting.
 

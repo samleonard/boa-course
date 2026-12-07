@@ -27,22 +27,27 @@ compare values and errors with `==`.
 ```lean
 namespace Boa
 
+-- [core]
 abbrev Ident := String
 
+-- [core]
 inductive Val where
   | int (n : Int)
   | bool (b : Bool)
   deriving Repr, DecidableEq
 
+-- [core]
 inductive UnOp where
   | neg | not
   deriving Repr, DecidableEq
 
+-- [core]
 inductive BinOp where
   | add | sub | mul | div | mod
   | eq | ne | lt | le | gt | ge
   deriving Repr, DecidableEq
 
+-- [core]
 inductive Expr where
   | lit (v : Val)
   | var (x : Ident)
@@ -52,33 +57,46 @@ inductive Expr where
   | or (e₁ e₂ : Expr)
   deriving Repr, DecidableEq
 
+-- [core]
 inductive Error where
   | typeError | divByZero | assertFail
   deriving Repr, DecidableEq
 
+-- [core]
 abbrev Store := Ident → Val
 
+-- [core]
 def evalUnOp : UnOp → Val → Except Error Val := sorry
+-- [core]
 def evalBinOp : BinOp → Val → Val → Except Error Val := sorry
+-- [core]
 def eval (σ : Store) : Expr → Except Error Val := sorry
 
+-- [study]
 theorem eval_and_false (σ : Store) (e : Expr) :
     eval σ (.and (.lit (.bool false)) e) = .ok (.bool false) := sorry
+-- [study]
 theorem eval_or_true (σ : Store) (e : Expr) :
     eval σ (.or (.lit (.bool true)) e) = .ok (.bool true) := sorry
 
+-- [study]
 theorem not_not_counterexample :
     ∃ (σ : Store) (e : Expr), eval σ (.unop .not (.unop .not e)) ≠ eval σ e := sorry
+-- [study]
 theorem eval_not_not (σ : Store) (e : Expr) (b : Bool) (h : eval σ e = .ok (.bool b)) :
     eval σ (.unop .not (.unop .not e)) = eval σ e := sorry
 
+-- [study]
 theorem mul_zero_counterexample :
     ∃ (σ : Store) (e : Expr), eval σ (.binop .mul e (.lit (.int 0))) ≠ .ok (.int 0) := sorry
+-- [study]
 theorem eval_mul_zero (σ : Store) (e : Expr) (n : Int) (h : eval σ e = .ok (.int n)) :
     eval σ (.binop .mul e (.lit (.int 0))) = .ok (.int 0) := sorry
 
-def fold : Expr → Expr := sorry
-theorem eval_fold (σ : Store) (e : Expr) : eval σ (fold e) = eval σ e := sorry
+-- [core]
+def simplify : Expr → Expr := sorry
+-- [core]
+theorem eval_simplify (σ : Store) (e : Expr) : eval σ (simplify e) = eval σ e := sorry
 
 end Boa
 ```
@@ -88,7 +106,7 @@ end Boa
 
 ## Problems
 
-### P1 ★: operators
+### P1 ★: operators [core]
 
 `evalUnOp` and `evalBinOp` apply an operator to values that have already been
 computed:
@@ -103,7 +121,7 @@ computed:
 *Hint:* the lecture's table shows which test cases tell floor division apart
 from Lean's `/`. Check those cases with `#eval`.
 
-### P2 ★: `eval`
+### P2 ★: `eval` [core]
 
 - `lit v` is `v`, and `var x` is `σ x`.
 - `unop` and `binop` evaluate their operands **left to right**, then apply the
@@ -118,12 +136,12 @@ from Lean's `/`. Check those cases with `#eval`.
 
 Write it with `do` notation.
 
-### P3 ★: short-circuiting
+### P3 ★: short-circuiting [study]
 
 Prove `eval_and_false` and `eval_or_true`. They hold for **every** `e`,
 including ones that would fail, and that's the point of short-circuiting.
 
-### P4 ★★: identities that need a hypothesis
+### P4 ★★: identities that need a hypothesis [study]
 
 In Unit 1's language, `not (not e)` would be `e` and `e * 0` would be `0` for
 every `e`. Not any more.
@@ -137,30 +155,45 @@ These are the counterexample-then-hypothesis pattern from the lecture. Before
 you write any Lean, work out each counterexample on paper. How many
 *different* reasons are there for `e * 0` not to be `0`?
 
-### P5 ★★: constant folding that preserves errors
+### P5 ★★★: `simplify` [core, with a study part]
 
-`fold` works bottom-up, as in Unit 1, using exactly these rules:
+`simplify` is the expression optimizer your tool will use: Unit 8 runs it on
+every expression in a program. It works bottom-up, like Unit 1's.
 
-| After folding the children | Result |
+**The core rules.** After simplifying the children:
+
+| Shape | Result |
 |---|---|
 | `unop op (lit v)`, if `evalUnOp op v = .ok v'` | `lit v'` |
 | `binop op (lit a) (lit b)`, if `evalBinOp op a b = .ok v` | `lit v` |
 | `and (lit (bool false)) _` | `lit (bool false)` |
 | `or (lit (bool true)) _` | `lit (bool true)` |
 
-Nothing else changes. In particular, an operation that would **fail** stays as
-it is: `fold (1 / 0)` is `1 / 0`, not some literal. In the `and`/`or` rules,
-`_` means the right side is dropped, folded or not. In every other `and`/`or`
-case, fold both sides.
+An operation that would **fail** stays as it is: `simplify (1 / 0)` is
+`1 / 0`, not some literal. In the `and`/`or` rules, `_` means the right side is
+dropped, whatever it is. In every other `and`/`or` case, simplify both sides.
 
-Then prove `eval_fold`.
+**The study part.** Unit 1's `simplify` also had algebraic rules: `e + 0`,
+`e - 0`, `e * 1`, `e * 0` and `-(-e)`. For each one, decide whether it's still
+correct now that expressions can be booleans and can fail. If it isn't, drop it
+or restrict it to the shapes of `e` where it is correct. Write a comment for
+each rule saying what you did and why: a counterexample, or the reason the
+restricted version is correct. Nothing else should be rewritten.
 
-*Question to think about:* why isn't `and (lit (bool true)) e → e` on the
-list? Find an `e` where it would be wrong.
+Then prove `eval_simplify`. It keeps you honest: a rule that's wrong can't be
+proved correct. The tests check the core rules, and that no algebraic rule
+fires where it's wrong.
 
-*Hint:* this is Unit 1's `eval_fold` with `bind` added. After `split`, the
-hypotheses about `fold a` and the induction hypotheses tell you what
-`eval σ a` is. See "Proving things about `Except` code" in the lecture.
+*Questions to think about:* how many of the algebraic rules survive
+unchanged? Which ones would come back if every expression were known to be
+well-typed (Unit 5)? Which one wouldn't even then? And why isn't
+`and (lit (bool true)) e → e` on the list?
+
+*Hint:* this is Unit 1's correctness proof with `bind` added. After `split`,
+the hypotheses about `simplify a` and the induction hypotheses tell you what
+`eval σ a` is. See "Proving things about `Except` code" in the lecture. Every
+rule you keep adds proof cases; if the proof gets out of hand, reconsider how
+`simplify` is structured.
 
 ## Submitting
 

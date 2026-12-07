@@ -37,23 +37,33 @@ namespace Boa.Warmup
 
 def hello : String := "Hello, Boa!"
 
+-- [study]
 def app {α : Type} : List α → List α → List α := sorry
+-- [study]
 def rev {α : Type} : List α → List α := sorry
+-- [study]
 def len {α : Type} : List α → Nat := sorry
 
+-- [study]
 theorem len_app {α : Type} (xs ys : List α) :
     len (app xs ys) = len xs + len ys := sorry
 
+-- [study]
 theorem rev_rev {α : Type} (xs : List α) : rev (rev xs) = xs := sorry
 
+-- [study]
 inductive Tree (α : Type) where
   | leaf
   | node (l : Tree α) (x : α) (r : Tree α)
 
+-- [study]
 def mirror {α : Type} : Tree α → Tree α := sorry   -- swap left and right everywhere
+-- [study]
 def size {α : Type} : Tree α → Nat := sorry        -- number of `node`s
 
+-- [study]
 theorem mirror_mirror {α : Type} (t : Tree α) : mirror (mirror t) = t := sorry
+-- [study]
 theorem size_mirror {α : Type} (t : Tree α) : size (mirror t) = size t := sorry
 
 end Boa.Warmup

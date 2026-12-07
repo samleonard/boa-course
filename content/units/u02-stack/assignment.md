@@ -34,6 +34,7 @@ As before, names, argument order and types must match exactly.
 ```lean
 namespace Boa
 
+-- [study]
 inductive Instr where
   | push (n : Int)
   | load (x : String)
@@ -43,24 +44,32 @@ inductive Instr where
   | neg
   deriving Repr, DecidableEq
 
+-- [study]
 def exec (env : Env) : List Instr → List Int → Option (List Int) := sorry
 
+-- [study]
 def compile : Expr → List Instr := sorry
 
+-- [study]
 theorem exec_compile_append (env : Env) (e : Expr) (is : List Instr) (s : List Int) :
     exec env (compile e ++ is) s = exec env is (eval env e :: s) := sorry
 
+-- [study]
 theorem exec_compile (env : Env) (e : Expr) :
     exec env (compile e) [] = some [eval env e] := sorry
 
+-- [study]
 theorem exec_append (env : Env) (is₁ is₂ : List Instr) (s : List Int) :
     exec env (is₁ ++ is₂) s = (exec env is₁ s).bind (exec env is₂) := sorry
 
+-- [study]
 def height : List Instr → Nat → Option Nat := sorry
 
+-- [study]
 theorem height_compile (e : Expr) (n : Nat) :
     height (compile e) n = some (n + 1) := sorry
 
+-- [study]
 theorem exec_of_height (env : Env) (is : List Instr) (s : List Int) (m : Nat)
     (h : height is s.length = some m) :
     ∃ s', exec env is s = some s' ∧ s'.length = m := sorry

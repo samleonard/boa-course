@@ -153,8 +153,10 @@ operation to the semantic one:
 
 Substitution changes the *program*. Updating changes the *environment*. The
 lemma says they agree. Hoare logic's assignment rule, `{P[x := e]} x := e {P}`,
-is this lemma applied to assertions instead of expressions, and in Unit 11
-you'll use it that way.
+is this lemma applied to assertions instead of expressions. (In Unit 11,
+assertions will be Lean predicates rather than Boa expressions, so you'll use
+the semantic side, updating the store, directly. This lemma is what says the
+two forms of the rule agree.)
 
 (Boa expressions have no binders: nothing like `let` or `lambda` introduces a
 new variable. That's why substitution here is so simple. In languages with

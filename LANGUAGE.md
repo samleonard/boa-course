@@ -47,15 +47,18 @@ ensures 2 * s == n * (n + 1)
 | Whitespace| spaces, tabs and newlines; not significant (no indentation rules)         |
 | `INT`     | `[0-9]+` (no negative literals: `-5` is unary minus applied to `5`)       |
 | `IDENT`   | `[A-Za-z_][A-Za-z0-9_]*`, not a keyword                                   |
-| Keywords  | `program var int bool requires ensures invariant if else while assert skip true false and or not` |
-| Symbols   | `:= ; : { } ( ) + - * / % == != < <= > >=`                                |
+| Keywords  | `program proc returns call var int bool requires ensures invariant if else while assert skip true false and or not` |
+| Symbols   | `:= ; : , { } ( ) + - * / % == != < <= > >=`                              |
 
 ---
 
 ## 3. Concrete syntax
 
 ```ebnf
-program  ::= "program" IDENT decl* spec* block
+program  ::= proc* "program" IDENT decl* spec* block
+proc     ::= "proc" IDENT "(" [ param { "," param } ] ")"
+             "returns" "(" param ")" decl* spec* block
+param    ::= IDENT ":" type
 decl     ::= "var" IDENT ":" type
 type     ::= "int" | "bool"
 spec     ::= "requires" expr
@@ -63,6 +66,7 @@ spec     ::= "requires" expr
 
 block    ::= "{" [ stmt { ";" stmt } [ ";" ] ] "}"
 stmt     ::= IDENT ":=" expr
+           | IDENT ":=" "call" IDENT "(" [ expr { "," expr } ] ")"
            | "if" expr block [ "else" ( block | ifstmt ) ]
            | "while" expr { "invariant" expr } block
            | "assert" expr
@@ -132,14 +136,27 @@ inductive Stmt
   | ite    (c : Expr) (s₁ s₂ : Stmt)
   | while  (c : Expr) (inv : Expr) (body : Stmt)
   | assert (e : Expr)
+  | call   (x : Ident) (f : Ident) (args : List Expr)   -- x := call f(args)
+
+structure Proc where
+  params   : List (Ident × Ty)
+  locals   : List (Ident × Ty)
+  result   : Ident × Ty
+  requires : Expr
+  ensures  : Expr
+  body     : Stmt
 
 structure Program where
   name     : Ident
+  procs    : List (Ident × Proc)
   decls    : List (Ident × Ty)
   requires : Expr
   ensures  : Expr
   body     : Stmt
 ```
+
+[DESIGN.md](DESIGN.md) gives the rest of the end-of-course interface: the
+semantics, checker, compiler and verifier, with their theorems.
 
 ---
 
@@ -199,7 +216,9 @@ produces `typeError`. The remaining errors, `divByZero` and `assertFail`, are
 what verification (Units 11–12) rules out.
 
 A store `σ` is **well-typed** for `Γ` if `Γ x = some τ` implies `σ x` has type
-`τ`.
+`τ`. A store **fits** a list of declarations if it's well-typed for them and
+every undeclared name holds `int 0`. A program starts in a store that fits its
+declarations.
 
 ### Expressions: `⟦e⟧σ : Except Error Val`
 
@@ -236,8 +255,8 @@ directly.
 
 ### Programs
 
-**Partial correctness.** Program `p` is correct if, for every store `σ` that is
-well-typed for `p`'s declarations and satisfies `⟦requires⟧σ = ok (bool true)`,
+**Partial correctness.** Program `p` is correct if, for every store `σ` that
+fits `p`'s declarations and satisfies `⟦requires⟧σ = ok (bool true)`,
 every outcome `o` with `⟨body, σ⟩ ⇓ o` is `normal σ'` with
 `⟦ensures⟧σ' = ok (bool true)`.
 
@@ -314,18 +333,76 @@ Unit 2 uses a smaller machine with no `pc`, no jumps and a read-only store:
 | 9    | (same)            | small-step semantics                                        |
 | 10   | Boa-Loop         | full BVM with jumps; statement compiler                     |
 | 11–12| Boa              | `invariant`, `requires`, `ensures`, programs                |
-| 14   | Boa              | concrete syntax, parser, CLI                                |
+| 13   | Boa-Proc         | procedures with contracts (§9)                              |
+| 14   | Boa-Proc         | concrete syntax, parser, CLI                                |
 
 ---
 
-## 9. Possible extensions (final projects)
+## 9. Procedures (Unit 13)
+
+```
+proc abs(x : int) returns (r : int)
+  requires true
+  ensures r >= 0 and (r == x or r == -x)
+{
+  if x < 0 { r := -x } else { r := x }
+}
+
+program main
+  var a : int
+  var b : int
+ensures b * b == a * a
+{
+  b := call abs(a)
+}
+```
+
+Procedures are first-order and may be recursive (including mutually). A
+procedure has its own store: its parameters, its `var` locals and its result
+variable. It can't see the caller's variables, so a call changes only the
+variable it assigns to. Calls are statements, so expressions stay free of
+side effects.
+
+**Typing.** A procedure is well-formed if:
+
+- its parameter, local and result names are distinct;
+- its body is ok in the context they build;
+- its body never assigns a parameter;
+- `requires` and `ensures` have type `bool`;
+- `ensures` mentions only parameters and the result.
+
+`x := call f(a₁, …, aₙ)` is ok if `f` is declared with `n` parameters, each
+`aᵢ` has its parameter's type, and `x` has the result's type. Procedure names
+are distinct.
+
+**Semantics.** `x := call f(a₁, …, aₙ)`:
+
+1. evaluates the arguments left to right (the first error wins);
+2. starts the callee in a store where:
+   - every parameter holds its argument;
+   - every local and the result hold their type's default (`int 0`,
+     `bool false`);
+   - every other name holds `int 0`;
+3. runs the body. If it ends normally, then `x` gets the final value of the
+   result variable. An error propagates.
+
+Calling an undeclared procedure, or with the wrong number of arguments, is a
+`typeError`. `requires` and `ensures` aren't checked at run time.
+
+**Correctness.** A procedure is correct if every run of its body, from a
+starting store that satisfies `requires`, ends normally in a store that
+satisfies `ensures`. Verification is **modular**: a call is checked against
+the callee's contract, never its body, so each procedure is verified once. A
+program is correct (§6) if its procedures are correct and its body is.
+
+The compiler doesn't handle calls (compiling them with a call stack is a
+challenge exercise).
+
+## 10. Other extensions (final projects)
 
 These are not part of the core language. Each would be specified in this
 document when someone takes it on.
 
-- **Procedures:** first-order, possibly recursive, with call-by-value and
-  `requires`/`ensures` contracts; `x := call f(a, b)` as a statement, so that
-  expressions stay free of side effects.
 - **Arrays:** `int[]` with indexing, length and an `outOfBounds` error.
 - **`old(x)`** in `ensures`, and a `decreases` clause for total correctness.
 - **Python front end:** translate a Python subset, via CPython's `ast` module

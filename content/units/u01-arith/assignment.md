@@ -17,6 +17,7 @@ definitions and lemmas are up to you.
 ```lean
 namespace Boa
 
+-- [study]
 inductive Expr where
   | num (n : Int)
   | var (x : String)
@@ -26,18 +27,26 @@ inductive Expr where
   | mul (e₁ e₂ : Expr)
   deriving Repr, DecidableEq
 
+-- [study]
 abbrev Env := String → Int
 
+-- [study]
 def eval (env : Env) : Expr → Int := sorry
 
+-- [study]
 def fold : Expr → Expr := sorry
+-- [study]
 theorem eval_fold (env : Env) (e : Expr) : eval env (fold e) = eval env e := sorry
 
+-- [study]
 def closed : Expr → Bool := sorry
+-- [study]
 theorem fold_closed (env : Env) (e : Expr) (h : closed e = true) :
     fold e = .num (eval env e) := sorry
 
+-- [study]
 def simplify : Expr → Expr := sorry
+-- [study]
 theorem eval_simplify (env : Env) (e : Expr) : eval env (simplify e) = eval env e := sorry
 
 end Boa
