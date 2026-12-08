@@ -224,8 +224,8 @@ study: the tool's Hoare logic is semantic (see Unit 11).
 - **Exercises:**
   - ★★ **[core]** The checker is sound:
     `typeOf Γ e = some τ → HasType Γ e τ`.
-  - ★★ **[study]** The checker is complete (the converse), and types are
-    unique.
+  - ★★ **[study]** The checker is complete (the converse), types are
+    unique, and a `Decidable` instance lets `decide` check typing.
   - ★★ **[core]** `simplify` preserves types. The tool type-checks the source
     but compiles the optimized code, and compiler correctness needs it typed.
   - ★★★ **[core]** **Type soundness:** if `HasType Γ e τ` and `σ` is
