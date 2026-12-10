@@ -10,8 +10,10 @@ In every assignment's required interface, each stub carries a `-- [core]` or
 
 The whole design has been checked in a prototype: every signature below
 type-checks, the compiled code agrees with the interpreter, and the VCs of the
-LANGUAGE.md §1 program (and of a program with a procedure call) are proved
-automatically by `simp` and `grind`.
+LANGUAGE.md §1 program (and of programs with procedure calls, including
+recursive ones) are proved automatically by `simp` and `grind`. A full
+reference solution builds against these interfaces. Its only `sorry` is the
+Unit 10 divergence challenge.
 
 ## The finished tool
 
@@ -20,6 +22,7 @@ lake exe boa run      file.boa   # type-check, then interpret
 lake exe boa check    file.boa   # type-check only
 lake exe boa compile  file.boa   # type-check, optimize, print BVM code
 lake exe boa verify   file.boa   # generate a Lean file stating `p.VCs`, prove it, check it with Lean
+lake exe boa print    file.boa   # parse, then print the program back
 ```
 
 `verify` can't run tactics itself, because an executable can't. It writes a
@@ -57,9 +60,9 @@ theorem eval_typed (Γ σ e τ) (h : HasType Γ e τ) (hσ : StoreOk Γ σ) :
 theorem simplify_typed (Γ e τ) (h : HasType Γ e τ) : HasType Γ (simplify e) τ
 ```
 
-`simplify_typed` is needed because the tool type-checks the source program
-but compiles the optimized one, and compiler correctness assumes well-typed
-code.
+`simplify_typed` keeps the optimizer type-preserving (`optimize_typed`).
+Compiler correctness turned out not to need typing (see Unit 10), so it is
+no longer on the end-to-end path.
 
 ### Units 6–7: statements
 
@@ -95,6 +98,7 @@ def Equiv (s₁ s₂ : Stmt) : Prop := ∀ σ o, BigStep s₁ σ o ↔ BigStep s
 def optimize : Stmt → Stmt   -- simplify every expression; prune if/while on literals
 theorem optimize_correct (s) : Equiv (optimize s) s
 theorem optimize_typed (h : StmtOk Γ s) : StmtOk Γ (optimize s)
+theorem optimize_noCalls (h : NoCalls s) : NoCalls (optimize s)   -- Unit 14
 ```
 
 ### Unit 9 (study) supplies one core piece
@@ -109,22 +113,28 @@ inductive Star (r : α → α → Prop) : α → α → Prop
 inductive Instr …                     -- LANGUAGE.md §7
 structure MState where pc : Int; stack : List Int; store : Ident → Int
 inductive StepResult | next (m : MState) | error (err : Error) | stuck
-def step (code : List Instr) (m : MState) : StepResult  -- stuck at pc = code.length
+def exec1 (i : Instr) (m : MState) : StepResult         -- one instruction
+def step (code : List Instr) (m : MState) : StepResult  -- exec1 at pc; stuck at pc = code.length
 def MStep (code) (m m') : Prop := step code m = .next m'
 inductive MResult | halted (m : MState) | error (err : Error) | stuck | outOfFuel
 def runFuel (code : List Instr) : Nat → MState → MResult
 def Val.enc : Val → Int ; def encStore (σ : Store) : Ident → Int
 def compileExpr : Expr → List Instr
 def compile : Stmt → List Instr
+def CodeAt (code : List Instr) (pc : Int) (c : List Instr) : Prop   -- given, with its lemmas
 def NoCalls : Stmt → Prop             -- Unit 13
 
-theorem compile_normal (hs : StmtOk Γ s) (hc : NoCalls s) (hσ : StoreOk Γ σ)
-    (h : BigStep s σ (.normal σ')) :
+theorem compile_normal (h : BigStep s σ (.normal σ')) :
     Star (MStep (compile s)) ⟨0, [], encStore σ⟩ ⟨(compile s).length, [], encStore σ'⟩
-theorem compile_error (hs : StmtOk Γ s) (hc : NoCalls s) (hσ : StoreOk Γ σ)
-    (h : BigStep s σ (.error err)) :
+theorem compile_error (h : BigStep s σ (.error err)) (herr : err ≠ .typeError) :
     ∃ m, Star (MStep (compile s)) ⟨0, [], encStore σ⟩ m ∧ step (compile s) m = .error err
 ```
+
+**No typing hypotheses.** Evaluation checks types dynamically, so a normal
+run means every check passed, and the compiled code does the same work. The
+only mismatch is a type error, which the machine doesn't detect, hence
+`herr`. Unit 13 adds `P` first and `(hnc : NoCalls s)` after the run, and
+`compile` maps a call to `[.fail]`.
 
 ### Unit 11: Hoare logic
 
@@ -135,7 +145,11 @@ def isFalse (σ : Store) (e : Expr) : Prop := eval σ e = .ok (.bool false)
 def Hoare (pre : Assn) (s : Stmt) (post : Assn) : Prop :=
   ∀ σ o, pre σ → BigStep s σ o → ∃ σ', o = .normal σ' ∧ post σ'
 
-theorem hoare_skip / hoare_seq / hoare_while / hoare_consequence / …
+theorem hoare_skip / hoare_seq / hoare_assert / hoare_consequence / …
+theorem hoare_if (hc : ∀ σ, A σ → holds σ c ∨ isFalse σ c)
+    (h₁ : Hoare (A ∧ holds c) s₁ Q) (h₂ : Hoare (A ∧ isFalse c) s₂ Q) : Hoare A (.ite c s₁ s₂) Q
+theorem hoare_while (hc : ∀ σ, I σ → holds σ c ∨ isFalse σ c)
+    (hs : Hoare (I ∧ holds c) s I) : Hoare I (.while c inv s) (I ∧ isFalse c)
 theorem hoare_assign : Hoare (fun σ => ∃ v, eval σ e = .ok v ∧ Q (update σ x v)) (.assign x e) Q
 ```
 
@@ -153,7 +167,7 @@ def forallVals : List (Ident × Ty) → Store → (Store → Prop) → Prop
 def fitsAll (ds) (F : Store → Prop) : Prop := forallVals ds (fun _ => .int 0) F
 theorem fitsAll_iff (h : (ds.map Prod.fst).Nodup) : fitsAll ds F ↔ ∀ σ, Fits ds σ → F σ
 
-def wp (ds) : Stmt → Assn → Assn
+def wp : Stmt → Assn → Assn
 def vc (ds) : Stmt → Assn → Prop        -- one side condition per loop, over `fitsAll ds`
 
 -- simp lemmas: holds/isFalse of and, or, not, binop, lit, var
@@ -201,34 +215,62 @@ structure Proc where
 abbrev PEnv := Ident → Option Proc
 def evalArgs (σ : Store) (args : List Expr) : Except Error (List Val)
 def callStore (p : Proc) (vs : List Val) : Store
-def ProcOk (P : PEnv) (p : Proc) : Prop   -- distinct names, body typed, params read-only,
-                                          -- contract typed, `ensures` mentions only params and result
 def fv : Expr → List Ident                -- ported from Unit 3
 theorem eval_agree (h : ∀ x ∈ fv e, σ₁ x = σ₂ x) : eval σ₁ e = eval σ₂ e  -- ported from Unit 3
-def ProcVerified (P : PEnv) (p : Proc) : Prop
+
+inductive ArgsOk (Γ : Ctx) : List Expr → List (Ident × Ty) → Prop  -- arguments typed
+inductive ValsOk : List Val → List (Ident × Ty) → Prop              -- values typed
+structure ProcOk (P : PEnv) (p : Proc) : Prop   -- distinct names, body typed, params read-only,
+                                                -- contract typed, `ensures` reads only params and result
+def PEnvOk (P : PEnv) : Prop := ∀ f p, P f = some p → ProcOk P p
+theorem bigStep_typed (hP : PEnvOk P) (hs : StmtOk P Γ s) (hσ : StoreOk Γ σ) (h : BigStep P s σ o) : …
+theorem bigStep_unchanged (h : BigStep P s σ (.normal σ')) (hx : x ∉ assigns s) : σ' x = σ x
+
+def ProcCorrect (P : PEnv) (p : Proc) : Prop   -- every run from a `requires` store ends in `ensures`
+theorem ensures_transfer (hok : ProcOk P p) (hb : BigStep P p.body (callStore p vs) (.normal σf)) :
+    holds σf p.ensures ↔ holds (update (callStore p vs) p.result.1 (σf p.result.1)) p.ensures
+theorem hoare_call (hP : PEnvOk P) (hp : P f = some p) (hc : ProcCorrect P p) : Hoare P (…) (.call x f args) Q
+
+def ProcVerified (P : PEnv) (p : Proc) : Prop :=
+  vc P p.vars p.body (holds · p.ensures) ∧
+  forallVals p.params (initStore p.vars) (fun σ => holds σ p.requires → wp P p.body (holds · p.ensures) σ)
+theorem procs_correct (hwf : p.check = true) (h : p.VCs) : ∀ f q, p.penv f = some q → ProcCorrect p.penv q
 ```
 
 `wp` of a call uses only the callee's contract, never its body: modular
 verification. `eval_agree` is why that's sound. `ensures` is evaluated on the
 callee's starting store with the result filled in, and it only reads params,
-which the body can't change, and the result.
+which the body can't change, and the result. Soundness is a rule induction on
+the run: the callee's body run is a sub-derivation of the call, so the
+induction hypothesis covers recursive calls with no extra measure.
+
+`ProcVerified` quantifies over the arguments only (`forallVals` over the
+parameters, starting from `initStore`), so `simp` unfolds a procedure's VCs
+into one integer per parameter, like `fitsAll` for a program.
+
+The small-step semantics gets no call rule: `bigStep_star` and `progress`
+take `(hnc : NoCalls s)`.
 
 ### Programs and the end-to-end theorem (Units 12–14)
 
 ```lean
 structure Program where
   name : Ident
-  procs : List (Ident × Proc)      -- [] before Unit 13
+  procs : List (Ident × Proc)      -- added in Unit 13
   decls : List (Ident × Ty)
   requires ensures : Expr
   body : Stmt
 def Program.penv (p : Program) : PEnv
 def Program.check (p : Program) : Bool            -- LANGUAGE.md §5 well-formedness
 def Program.Correct (p : Program) : Prop          -- LANGUAGE.md §6
-def Program.VCs (p : Program) : Prop
 theorem vcgen_sound (hwf : p.check = true) (h : p.VCs) : p.Correct
 
+def Program.VCs (p : Program) : Prop :=
+  (∀ q ∈ p.procs, ProcVerified p.penv q.2) ∧ vc … p.body … ∧ fitsAll p.decls (…)
+
 def parse (src : String) : Except String Program
+def Program.print (p : Program) : String
+def cli (args : List String) : IO UInt32       -- `Main.lean` only calls this
 
 theorem end_to_end (hp : parse src = .ok p) (hwf : p.check = true) (hvc : p.VCs)
     (hnc : NoCalls p.body) (hσ : Fits p.decls σ) (hpre : holds σ p.requires) :
@@ -257,5 +299,17 @@ calls, unless you do the Unit 13 compilation challenge.
   them.
 - **New core results:** `simplify_typed` (Unit 5), `optimize_typed`
   (Unit 8), and the `holds`/`isFalse` simp lemmas (Unit 12).
+- **Compiler correctness has no typing hypotheses** (Unit 10). The error
+  theorem assumes `err ≠ .typeError` instead. The machine's `step` is defined
+  through `exec1`, and `CodeAt` (code at an offset) is given with its lemmas.
+- **`hoare_if` and `hoare_while` state their side conditions with
+  `holds`/`isFalse`**, the same vocabulary the VCs use.
+- **`ctxOf` moves to the statement module** in Unit 13, because `ProcOk`
+  needs it.
+- **Embedded syntax:** `and` and `or` are reserved words in files that import
+  the syntax module (a non-reserved keyword can't follow an operand). The
+  other keywords are non-reserved.
+- **`verify` prints the program with `repr`**, which Lean parses back, rather
+  than through the embedded syntax.
 - **The end-to-end theorem says "terminates correctly or diverges"** about
   the source, with machine behaviour for terminating runs.

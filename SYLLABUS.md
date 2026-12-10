@@ -247,6 +247,7 @@ study: the tool's Hoare logic is semantic (see Unit 11).
   - ★★ **[study]** The relation and the function agree. (Unit 7 replaces
     `exec` with a fuel-based interpreter and proves this again.)
   - ★★ **[study]** The big-step relation is deterministic.
+  - ★ **[core]** A statement checker, `checkStmt`, and its soundness.
   - ★★★ **[core]** Statement type soundness: well-typed statements never give
     `typeError`, and they keep the store well-typed.
 - **Milestone:** type-check and run straight-line programs.
@@ -261,13 +262,13 @@ study: the tool's Hoare logic is semantic (see Unit 11).
   `partial def` gives you nothing to prove things about; a fuel-based
   interpreter; big-step rules for `while`; the relationship between the two.
 - **Exercises:**
-  - ★ **[core]** Fuel monotonicity: more fuel never changes a result that was
-    already reached.
+  - ★ **[core]** The fuel interpreter `execFuel`, and fuel monotonicity:
+    more fuel never changes a result that was already reached.
   - ★★ **[core]** **Soundness:** `execFuel n s σ = some o → ⟨s, σ⟩ ⇓ o`.
   - ★★ **[core]** **Adequacy:** `⟨s, σ⟩ ⇓ o → ∃ n, execFuel n s σ = some o`.
-  - ★★ **[study]** `while true {}` has no outcome.
-  - ★★ **[core]** Extend type soundness to loops. **[study]** Extend
-    determinism.
+  - ★★ **[study]** `while true {}` has no outcome, and determinism again,
+    without `exec`.
+  - ★★ **[core]** Extend the checker and type soundness to loops.
 - **Milestone:** run any Boa statement, with a fuel limit.
 - **Reading:** _Software Foundations_ (LF), "ImpCEvalFun"; _Concrete
   Semantics_ §7.2.
@@ -278,6 +279,7 @@ study: the tool's Hoare logic is semantic (see Unit 11).
   relation and a congruence (the `while` case needs induction on derivations);
   optimizations that respect errors.
 - **Exercises:**
+  - ★ **[core]** `≈` is an equivalence relation.
   - ★★ **[study]** Loop unrolling:
     `while c s ≈ if c { s; while c s } else { skip }`.
   - ★★ **[core]** `≈` is a congruence for `;`, `if` and `while`.
@@ -292,9 +294,10 @@ study: the tool's Hoare logic is semantic (see Unit 11).
 
 ### Unit 9: Small-step semantics
 
-All exercises: **[study]**. The tool runs programs with the Unit 7
-interpreter; this unit shows a third semantics and the progress-and-preservation
-style of type soundness.
+All exercises: **[study]**, except the definition of `Star` (the
+reflexive–transitive closure) and two lemmas about it, which Unit 10 uses. The
+tool runs programs with the Unit 7 interpreter; this unit shows a third
+semantics and the progress-and-preservation style of type soundness.
 
 - **Topics:** configurations; the step relation; reflexive–transitive closure,
   which we define ourselves; divergence as an infinite sequence of steps;
@@ -318,12 +321,15 @@ style of type soundness.
   (`code = pre ++ c ++ post`); program-counter arithmetic, where `omega`
   helps a lot; forward simulation.
 - **Exercises:**
+  - ★ **[core]** The compiler, including short-circuiting `and`/`or`.
   - ★★ **[core]** Expression compilation is correct: running the compiled
     code pushes the encoded value, or reaches the matching error.
-  - ★★★ **[core]** **Compiler correctness (terminating runs):** if a
-    well-typed program has `⟨s, σ⟩ ⇓ normal σ'`, then the compiled code runs
-    from pc `0` to the end with an empty stack and the encoded `σ'`. If
-    `⟨s, σ⟩ ⇓ error err`, the machine stops with `err`.
+  - ★★★ **[core]** **Compiler correctness (terminating runs):** if
+    `⟨s, σ⟩ ⇓ normal σ'`, then the compiled code runs from pc `0` to the end
+    with an empty stack and the encoded `σ'`. No typing assumption is needed:
+    a run that ends normally passed every run-time check.
+  - ★★ **[core]** If `⟨s, σ⟩ ⇓ error err` and `err` isn't `typeError`, the
+    machine stops with `err`.
   - ★★★ **[study]** (challenge) Preservation of divergence, so that a
     non-terminating program compiles to a non-terminating machine run.
 - **Milestone:** compile programs and run them on the BVM.
@@ -362,11 +368,15 @@ style of type soundness.
   - ★★ **[core]** The `holds`/`isFalse` lemmas for `and`, `or` and `not`, and
     `fitsAll`, which turns "every store that fits the declarations" into one
     Lean variable per declared Boa variable.
+  - ★ **[core]** The well-formedness checker for programs.
   - ★★★ **[core]** **VCGen soundness:** if the VCs are provable, the program
     is correct in the sense of LANGUAGE.md §6.
-  - ★★ **[study]** Verify every Unit 11 program again, now mostly
-    automatically.
-  - ★★★ **[study]** (challenge) Total correctness with a `decreases` clause.
+  - ★★ **[core]** The `boa_vc` tactic: `simp` with the right definitions and
+    lemmas, then `grind`.
+  - ★★ **[study]** Verify the Unit 11 programs again (all but GCD, whose
+    specification Boa can't express), each in one line.
+  - ★★★ **[study]** (challenge, ungraded) Total correctness with a
+    `decreases` clause.
 - **Milestone:** verify annotated programs automatically.
 - **Reading:** _Software Foundations_ (PLF), "Hoare2" (decorated programs);
   _Concrete Semantics_ §12.2–12.4.
@@ -384,16 +394,17 @@ style of type soundness.
 - **Exercises:**
   - ★ **[core]** Port `fv` and `eval_agree` from Unit 3. They're why the
     callee's `ensures` can be checked without its final store.
-  - ★★ **[core]** Extend typing, the interpreter and the big-step semantics to
-    calls, and keep the Unit 5–7 theorems.
-  - ★★ **[core]** The Hoare rule for calls, and VC generation for programs
-    with procedures.
+  - ★★ **[core]** Extend the interpreter, the big-step semantics and typing
+    to calls, and keep the Unit 5–7 theorems. The small-step semantics and
+    the compiler stay call-free (`NoCalls`).
+  - ★★ **[core]** The Hoare rule for calls.
   - ★★★ **[core]** **Modular soundness:** if every procedure's body meets its
-    contract assuming all calls do, every procedure is correct.
-  - ★★ **[study]** Verify a recursive procedure (for example, factorial or
-    fast exponentiation) against its contract.
-  - ★★★ **[study]** (challenge) Compile calls to the BVM with a call stack,
-    and extend compiler correctness.
+    contract, judging calls by their contracts, every procedure and the
+    program are correct.
+  - ★★ **[study]** Verify a recursive procedure (multiplication by repeated
+    addition) in one line.
+  - ★★★ **[study]** (challenge, ungraded) Compile calls to the BVM with a
+    call stack, and extend compiler correctness.
 - **Milestone:** verify programs made of procedures, one procedure at a time.
 - **Reading:** Leino, "Dafny: An Automatic Program Verifier for Functional
   Correctness" (LPAR 2010), for how a real tool does it.
@@ -401,16 +412,18 @@ style of type soundness.
 ### Unit 14: Front end and the end-to-end theorem
 
 - **Topics:** embedding Boa syntax in Lean files with `declare_syntax_cat`
-  and macros, so you can write `[boa| … ]`; a text parser written with Lean's
-  parser combinators; a pretty printer; a command-line tool:
-  `lake exe boa run|check|verify|compile file.boa`.
+  and macros, so you can write `[boa| … ]`; a parser over tokens in
+  `StateT … (Except String)`; a printer; a command-line tool:
+  `lake exe boa run|check|compile|verify|print file.boa`, where `verify`
+  writes a Lean file and runs Lean on it; what the end-to-end theorem does and
+  doesn't promise.
 - **Exercises:**
-  - ★★ **[core]** Embedded syntax for the whole language.
-  - ★★ **[core]** A parser and a printer. **[study]** The round trip
-    `parse (print p) = some p`, either proved or (as a fallback)
-    property-tested with Plausible.
-  - ★★ **[core]** The CLI. `verify` writes a Lean file stating the
-    program's VCs, proves them with `boa_vc`, and runs Lean on it.
+  - ★★ **[core]** Embedded syntax for the whole language, which `boa_vc`
+    sees through.
+  - ★★ **[core]** A parser that agrees with the embedded syntax.
+  - ★★ **[core]** A printer, checked by the round trip `parse (print p) = p`
+    on programs the parser produces.
+  - ★★ **[core]** The CLI.
   - ★★★ **[core]** **The end-to-end theorem:** if a program parses,
     type-checks and has valid VCs, then from every valid starting state it
     either diverges, or ends normally in a state satisfying `ensures`, and
